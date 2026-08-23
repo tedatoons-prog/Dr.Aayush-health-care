@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AayushCare Pro</title>
+  <style>
+    :root {
+      --primary: #0F52BA;
+      --primary-dark: #0A3B85;
+      --bg: #F4F7FA;
+      --text: #2D3748;
+      --card-bg: #FFFFFF;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); min-height: 100vh; }
+    
+    .hidden { display: none !important; }
+    
+    /* Login Page Styling */
+    .login-container { display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+    .card { background: var(--card-bg); border-radius: 12px; padding: 30px; width: 100%; max-width: 450px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); text-align: center; }
+    .logo { width: 120px; margin-bottom: 15px; }
+    .title { font-size: 24px; font-weight: bold; color: var(--primary-dark); margin-bottom: 5px; }
+    .subtitle { font-size: 14px; color: #718096; margin-bottom: 20px; }
+    
+    .toggle-box { display: flex; background: #EDF2F7; border-radius: 8px; padding: 4px; margin-bottom: 20px; }
+    .toggle-btn { flex: 1; padding: 10px; border: none; background: transparent; cursor: pointer; border-radius: 6px; font-weight: 600; color: #4A5568; }
+    .toggle-btn.active { background: var(--primary); color: white; }
+    
+    .form-group { text-align: left; margin-bottom: 15px; }
+    .form-group label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 5px; text-transform: uppercase; }
+    .form-group input { width: 100%; padding: 12px; border: 1px solid #CBD5E0; border-radius: 6px; outline: none; }
+    .btn { width: 100%; padding: 12px; background: var(--primary); color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
+    .btn:hover { background: var(--primary-dark); }
+    
+    /* Portal Layout */
+    header { background: var(--primary-dark); color: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; }
+    header .header-logo { display: flex; align-items: center; gap: 10px; }
+    header img { height: 40px; background: white; border-radius: 50%; padding: 2px; }
+    .logout-btn { background: #E53E3E; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; }
+    
+    .portal-container { padding: 30px; max-width: 1200px; margin: 0 auto; }
+    .section-card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 25px; }
+    
+    /* Table Styling (Excel Look) */
+    .table-container { overflow-x: auto; margin-top: 15px; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { border: 1px solid #E2E8F0; padding: 12px; }
+    th { background: #EDF2F7; font-weight: 600; }
+    
+    /* Utility Panels */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media(max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
+    .calc-btn { width: 22%; padding: 10px; margin: 1%; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN PAGE -->
+  <div id="loginPage" class="login-container">
+    <div class="card">
+      <img src="36016.png" alt="AayushCare Logo" class="logo">
+      <div class="title">AayushCare Pro</div>
+      <div class="subtitle">Medical & Hospital Management</div>
+      
+      <div class="toggle-box">
+        <button class="toggle-btn active" id="docTabBtn" onclick="switchTab('doctor')">Doctor Portal</button>
+        <button class="toggle-btn" id="patTabBtn" onclick="switchTab('patient')">Patient Portal</button>
+      </div>
+      
+      <!-- Doctor Login Form -->
+      <form id="docLoginForm" onsubmit="handleDoctorLogin(event)">
+        <div class="form-group">
+          <label>Doctor Mobile / Email</label>
+          <input type="text" id="docUser" placeholder="Enter ID" required>
+        </div>
+        <div class="form-group">
+          <label>Passcode (Password)</label>
+          <input type="password" id="docPass" placeholder="Enter Passcode" required>
+        </div>
+        <button type="submit" class="btn">Login to Doctor Portal</button>
+      </form>
+      
+      <!-- Patient Form -->
+      <form id="patLoginForm" class="hidden" onsubmit="handlePatientAccess(event)">
+        <div class="form-group">
+          <label>Name</label>
+          <input type="text" id="patName" required placeholder="Patient Name">
+        </div>
+        <div class="form-group">
+          <label>Age</label>
+          <input type="number" id="patAge" required placeholder="Age">
+        </div>
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="tel" id="patPhone" required placeholder="Mobile Number">
+        </div>
+        <button type="submit" class="btn">Access Portal</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- DOCTOR PORTAL -->
+  <div id="doctorPortal" class="hidden">
+    <header>
+      <div class="header-logo">
+        <img src="36016.png" alt="Logo">
+        <h2>AayushCare Pro - Doctor Portal</h2>
+      </div>
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </header>
+    
+    <div class="portal-container">
+      <!-- Settings Row -->
+      <div class="section-card">
+        <h3>Doctor Contact Setup</h3>
+        <div style="display: flex; gap: 10px; margin-top: 10px;">
+          <input type="text" id="docPhoneInput" placeholder="Enter Doctor Contact Number" style="padding: 10px; flex: 1; border: 1px solid #ccc; border-radius: 4px;">
+          <button class="btn" style="width: auto;" onclick="updateDocPhone()">Save & Sync to Patient Portal</button>
+        </div>
+      </div>
+
+      <!-- Excel Table -->
+      <div class="section-card">
+        <h3>Patient Database (Excel View)</h3>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Patient Name</th>
+                <th>Age</th>
+                <th>Phone</th>
+                <th>Payment No</th>
+                <th>Payment Amount</th>
+                <th>Balance Fees</th>
+                <th>Date</th>
+                <th>Disease/Bimari</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="patientTableBody">
+              <!-- Dynamic Rows -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tools Grid -->
+      <div class="grid-2">
+        <!-- Communication & Schedule Panel -->
+        <div class="section-card">
+          <h3>Send Message & Schedule</h3>
+          <div class="form-group" style="margin-top: 10px;">
+            <label>Select Patient Phone</label>
+            <input type="text" id="msgTargetPhone" placeholder="Patient Mobile Number">
+          </div>
+          <div class="form-group">
+            <label>Message / Doctor Schedule</label>
+            <textarea id="docMsgContent" rows="3" style="width: 100%; padding: 10px;" placeholder="Type medical instructions or appointment schedule..."></textarea>
+          </div>
+          <button class="btn" onclick="sendMessage()">Send to Patient</button>
+        </div>
+
+        <!-- Calculator -->
+        <div class="section-card">
+          <h3>Medical Calculator</h3>
+          <input type="text" id="calcDisplay" readonly style="width: 100%; padding: 10px; margin: 10px 0; text-align: right; font-size: 18px;">
+          <div>
+            <button class="calc-btn" onclick="calcInput('7')">7</button>
+            <button class="calc-btn" onclick="calcInput('8')">8</button>
+            <button class="calc-btn" onclick="calcInput('9')">9</button>
+            <button class="calc-btn" onclick="calcInput('/')">/</button>
+            <button class="calc-btn" onclick="calcInput('4')">4</button>
+            <button class="calc-btn" onclick="calcInput('5')">5</button>
+            <button class="calc-btn" onclick="calcInput('6')">6</button>
+            <button class="calc-btn" onclick="calcInput('*')">*</button>
+            <button class="calc-btn" onclick="calcInput('1')">1</button>
+            <button class="calc-btn" onclick="calcInput('2')">2</button>
+            <button class="calc-btn" onclick="calcInput('3')">3</button>
+            <button class="calc-btn" onclick="calcInput('-')">-</button>
+            <button class="calc-btn" onclick="clearCalc()">C</button>
+            <button class="calc-btn" onclick="calcInput('0')">0</button>
+            <button class="calc-btn" onclick="calculateResult()">=</button>
+            <button class="calc-btn" onclick="calcInput('+')">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PATIENT PORTAL -->
+  <div id="patientPortal" class="hidden">
+    <header>
+      <div class="header-logo">
+        <img src="36016.png" alt="Logo">
+        <h2>AayushCare Pro - Patient Portal</h2>
+      </div>
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </header>
+
+    <div class="portal-container">
+      <div class="section-card">
+        <h3>Doctor Contact Info</h3>
+        <p style="margin-top: 10px; font-weight: bold; color: var(--primary);">
+          Doctor Mobile: <span id="displayDocPhone">Not Available</span>
+        </p>
+      </div>
+
+      <div class="section-card">
+        <h3>My Treatment & Payment Records</h3>
+        <div id="patientDetailsDisplay" style="margin-top: 15px;">
+          <!-- Patient specific details loaded here -->
+        </div>
+      </div>
+
+      <div class="section-card">
+        <h3>Messages & Doctor Schedule</h3>
+        <p id="patientMessageDisplay" style="margin-top: 10px; color: #4A5568;">No new messages or schedules.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // System Data Management
+    const DOC_PASSCODE = "admin123"; // Fixed Doctor Password
+    let patients = JSON.parse(localStorage.getItem('patientsData')) || [];
+    let doctorPhone = localStorage.getItem('doctorPhone') || '';
+    let currentPatientPhone = '';
+
+    // Switch Tabs
+    function switchTab(type) {
+      if(type === 'doctor') {
+        document.getElementById('docTabBtn').classList.add('active');
+        document.getElementById('patTabBtn').classList.remove('active');
+        document.getElementById('docLoginForm').classList.remove('hidden');
+        document.getElementById('patLoginForm').classList.add('hidden');
+      } else {
+        document.getElementById('patTabBtn').classList.add('active');
+        document.getElementById('docTabBtn').classList.remove('active');
+        document.getElementById('patLoginForm').classList.remove('hidden');
+        document.getElementById('docLoginForm').classList.add('hidden');
+      }
+    }
+
+    // Doctor Login Authentication
+    function handleDoctorLogin(e) {
+      e.preventDefault();
+      const pass = document.getElementById('docPass').value;
+      if(pass === DOC_PASSCODE) {
+        document.getElementById('loginPage').classList.add('hidden');
+        document.getElementById('doctorPortal').classList.remove('hidden');
+        renderDoctorTable();
+        document.getElementById('docPhoneInput').value = doctorPhone;
+      } else {
+        alert('Incorrect Passcode! Only authorized doctor can access.');
+      }
+    }
+
+    // Patient Access & Data Sync
+    function handlePatientAccess(e) {
+      e.preventDefault();
+      const name = document.getElementById('patName').value;
+      const age = document.getElementById('patAge').value;
+      const phone = document.getElementById('patPhone').value;
+      
+      currentPatientPhone = phone;
+
+      // Check if patient exists, if not create record directly in doctor system
+      let existingIndex = patients.findIndex(p => p.phone === phone);
+      if(existingIndex === -1) {
+        const newPatient = {
+          name, age, phone,
+          paymentNo: 'PAY-' + Math.floor(1000 + Math.random() * 9000),
+          paymentAmount: '0',
+          balanceFees: '0',
+          date: new Date().toLocaleDateString(),
+          disease: 'Under Evaluation',
+          messages: ''
+        };
+        patients.push(newPatient);
+        saveData();
+      }
+
+      document.getElementById('loginPage').classList.add('hidden');
+      document.getElementById('patientPortal').classList.remove('hidden');
+      renderPatientView();
+    }
+
+    // Save Local Data
+    function saveData() {
+      localStorage.setItem('patientsData', JSON.stringify(patients));
+    }
+
+    // Doctor Update Phone
+    function updateDocPhone() {
+      doctorPhone = document.getElementById('docPhoneInput').value;
+      localStorage.setItem('doctorPhone', doctorPhone);
+      alert('Doctor Phone updated and synced across portals!');
+    }
+
+    // Render Excel Table for Doctor
+    function renderDoctorTable() {
+      const tbody = document.getElementById('patientTableBody');
+      tbody.innerHTML = '';
+      
+      patients.forEach((p, index) => {
+        tbody.innerHTML += `
+          <tr>
+            <td><input value="${p.name}" onchange="updateRecord(${index}, 'name', this.value)"></td>
+            <td><input value="${p.age}" style="width:50px;" onchange="updateRecord(${index}, 'age', this.value)"></td>
+            <td>${p.phone}</td>
+            <td><input value="${p.paymentNo}" onchange="updateRecord(${index}, 'paymentNo', this.value)"></td>
+            <td><input value="${p.paymentAmount}" onchange="updateRecord(${index}, 'paymentAmount', this.value)"></td>
+            <td><input value="${p.balanceFees}" onchange="updateRecord(${index}, 'balanceFees', this.value)"></td>
+            <td><input value="${p.date}" onchange="updateRecord(${index}, 'date', this.value)"></td>
+            <td><input value="${p.disease}" onchange="updateRecord(${index}, 'disease', this.value)"></td>
+            <td><button onclick="deletePatient(${index})" style="background:#E53E3E; color:white; border:none; padding:5px 10px; border-radius:4px; cursor:pointer;">Delete</button></td>
+          </tr>
+        `;
+      });
+    }
+
+    function updateRecord(index, key, value) {
+      patients[index][key] = value;
+      saveData();
+    }
+
+    // Delete Patient (Resets their access state)
+    function deletePatient(index) {
+      if(confirm("Are you sure? Deleting this record will force the patient to re-enter their details at next login.")) {
+        patients.splice(index, 1);
+        saveData();
+        renderDoctorTable();
+      }
+    }
+
+    // Patient View Renderer
+    function renderPatientView() {
+      document.getElementById('displayDocPhone').innerText = doctorPhone || 'Not Set';
+      const patient = patients.find(p => p.phone === currentPatientPhone);
+      
+      const container = document.getElementById('patientDetailsDisplay');
+      if(patient) {
+        container.innerHTML = `
+          <p><strong>Name:</strong> ${patient.name}</p>
+          <p><strong>Age:</strong> ${patient.age}</p>
+          <p><strong>Payment Reference No:</strong> ${patient.paymentNo}</p>
+          <p><strong>Paid Amount:</strong> ₹${patient.paymentAmount}</p>
+          <p><strong>Remaining Fees:</strong> ₹${patient.balanceFees}</p>
+          <p><strong>Date of Record:</strong> ${patient.date}</p>
+          <p><strong>Diagnosed Condition / Bimari:</strong> ${patient.disease}</p>
+        `;
+        document.getElementById('patientMessageDisplay').innerText = patient.messages || 'No updates or schedules received yet.';
+      } else {
+        // If deleted by Doctor
+        alert('Your profile was reset by the doctor. Please register details again.');
+        logout();
+      }
+    }
+
+    // Send Message / Schedule
+    function sendMessage() {
+      const phone = document.getElementById('msgTargetPhone').value;
+      const msg = document.getElementById('docMsgContent').value;
+      
+      let p = patients.find(item => item.phone === phone);
+      if(p) {
+        p.messages = msg;
+        saveData();
+        alert('Message & Schedule sent successfully!');
+      } else {
+        alert('Patient with this mobile number not found!');
+      }
+    }
+
+    // Calculator Functions
+    function calcInput(val) { document.getElementById('calcDisplay').value += val; }
+    function clearCalc() { document.getElementById('calcDisplay').value = ''; }
+    function calculateResult() {
+      try {
+        document.getElementById('calcDisplay').value = eval(document.getElementById('calcDisplay').value);
+      } catch(e) {
+        document.getElementById('calcDisplay').value = 'Error';
+      }
+    }
+
+    // Logout Function
+    function logout() {
+      document.getElementById('doctorPortal').classList.add('hidden');
+      document.getElementById('patientPortal').classList.add('hidden');
+      document.getElementById('loginPage').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
